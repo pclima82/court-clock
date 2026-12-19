@@ -3,7 +3,7 @@
 A small Python 3.11+ library and CLI for **synthetic** procedural deadline calculation
 and balanced case-assignment simulation. All data is fictional or public.
 
-> Work in progress. See [PLAN.md](PLAN.md) for the roadmap and status.
+> See [PLAN.md](PLAN.md) for the roadmap and status.
 
 ## Quick example
 
@@ -67,8 +67,14 @@ is idempotent: applying it twice gives the same state. Deadlines are never rewri
 from datetime import date
 
 from court_clock import (
-    DeadlineCase, TermUnit, apply_plan, check_recovery, compute_deadline,
-    detect_stall, plan_recovery, run_lottery,
+    DeadlineCase,
+    TermUnit,
+    apply_plan,
+    check_recovery,
+    compute_deadline,
+    detect_stall,
+    plan_recovery,
+    run_lottery,
 )
 
 cases = [
@@ -83,6 +89,30 @@ fixed = apply_plan(stuck, plan_recovery(stuck, seed=7))
 check_recovery(stuck, fixed).ok  # True: no duplicates, no lost cases, same deadlines
 apply_plan(fixed, plan_recovery(stuck, seed=7)) == fixed  # True: idempotent
 ```
+
+## Command line and audit log
+
+Install with `pip install -e .`, then:
+
+```
+court-clock deadline --calendar calendars/br-labor.yaml --start 2026-12-14 --term 10
+# br-labor: 10 business days from 2026-12-14 -> 2027-01-28
+
+court-clock simulate --cases 20 --seed 1 --broken chamber-b
+# stalled: yes (blocked by chamber-b, 19 cases stuck)
+# recovery ok: yes
+# pending after recovery: 0
+
+court-clock audit
+# 2 records in court-clock-audit.jsonl
+# chain ok
+```
+
+`deadline` accepts `--unit calendar` and `simulate` accepts `--chambers N`. Each successful
+`deadline` or `simulate` run appends one JSON line to the audit log (`--log FILE`, default
+`court-clock-audit.jsonl`). The file is only opened in append mode, and every record stores the
+SHA-256 hash of the previous one, so `court-clock audit` fails with exit code `1` if any old line
+was edited, deleted or reordered. Invalid input also exits with `1` and a one-line message.
 
 ## License
 

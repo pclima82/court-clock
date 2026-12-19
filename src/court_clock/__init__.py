@@ -1,5 +1,6 @@
 """court-clock: synthetic procedural deadlines and case-assignment simulation."""
 
+from court_clock.audit import AuditError, AuditLog, AuditRecord
 from court_clock.deadline import (
     CountingRules,
     DateRange,
@@ -38,6 +39,9 @@ from court_clock.recovery import (
 )
 
 __all__ = [
+    "AuditError",
+    "AuditLog",
+    "AuditRecord",
     "Assignment",
     "CalendarError",
     "Case",
