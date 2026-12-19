@@ -9,6 +9,13 @@ from court_clock.deadline import (
     is_suspended,
     next_business_day,
 )
+from court_clock.distribution import (
+    Assignment,
+    Case,
+    DistributionError,
+    DistributionResult,
+    distribute,
+)
 from court_clock.jurisdiction import (
     CalendarError,
     Jurisdiction,
@@ -18,7 +25,12 @@ from court_clock.jurisdiction import (
 )
 
 __all__ = [
+    "Assignment",
     "CalendarError",
+    "Case",
+    "DistributionError",
+    "DistributionResult",
+    "distribute",
     "CountingRules",
     "DateRange",
     "Jurisdiction",

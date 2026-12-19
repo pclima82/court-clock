@@ -41,6 +41,21 @@ fail with the exact key, for example `holidays[2].date: invalid date '2026-02-30
 The bundled calendars are simplified teaching examples built from public data. The
 `us-federal` suspension is synthetic. They are not legal advice.
 
+## Distribution simulator
+
+A seeded random lottery assigns cases to chambers (*gabinetes*) and keeps the counts balanced:
+each case is drawn among the chambers that currently hold the fewest cases, so the busiest and
+the emptiest chamber never differ by more than one. The same cases, chambers and seed always
+give the same result.
+
+```python
+from court_clock import Case, distribute
+
+cases = [Case(f"case-{i:03d}") for i in range(1, 26)]
+result = distribute(cases, ["chamber-a", "chamber-b", "chamber-c"], seed=42)
+result.counts  # 9, 8 and 8 cases, in some order
+```
+
 ## License
 
 MIT
