@@ -8,3 +8,4 @@ dist/
 build/
 .env
 *.log
+court-clock-audit.jsonl
