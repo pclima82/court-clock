@@ -9,11 +9,23 @@ from court_clock.deadline import (
     is_suspended,
     next_business_day,
 )
+from court_clock.jurisdiction import (
+    CalendarError,
+    Jurisdiction,
+    NamedPeriod,
+    load_jurisdiction,
+    parse_jurisdiction,
+)
 
 __all__ = [
+    "CalendarError",
     "CountingRules",
     "DateRange",
+    "Jurisdiction",
+    "NamedPeriod",
     "TermUnit",
+    "load_jurisdiction",
+    "parse_jurisdiction",
     "compute_deadline",
     "is_business_day",
     "is_suspended",
