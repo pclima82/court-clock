@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import Enum
@@ -29,6 +29,33 @@ class CountingRules:
     weekend_days: frozenset[int] = frozenset({5, 6})
 
 
+@dataclass(frozen=True)
+class DateRange:
+    """An inclusive range of dates: both `start` and `end` belong to the range."""
+
+    start: date
+    end: date
+
+    def __post_init__(self) -> None:
+        if self.end < self.start:
+            raise ValueError(f"range end {self.end} is before its start {self.start}")
+
+    def __contains__(self, day: object) -> bool:
+        return isinstance(day, date) and self.start <= day <= self.end
+
+    def days(self) -> Iterator[date]:
+        """Yield every date in the range, in order."""
+        day = self.start
+        while day <= self.end:
+            yield day
+            day += timedelta(days=1)
+
+
+def is_suspended(day: date, suspensions: Iterable[DateRange]) -> bool:
+    """Return True if `day` falls inside any suspension period."""
+    return any(day in period for period in suspensions)
+
+
 def is_business_day(day: date, holidays: Collection[date], rules: CountingRules) -> bool:
     """Return True if `day` is not a weekend day and not a holiday."""
     return day.weekday() not in rules.weekend_days and day not in holidays
@@ -47,8 +74,13 @@ def compute_deadline(
     unit: TermUnit,
     holidays: Collection[date] = frozenset(),
     rules: CountingRules | None = None,
+    suspensions: Collection[DateRange] = (),
 ) -> date:
     """Compute the deadline for `term` days counted from `start`.
+
+    Days inside a suspension period are paused: they are never counted (not even in calendar
+    days) and the deadline never lands on one. A term that is running when a suspension begins
+    resumes counting on the day after the suspension ends.
 
     Raises ValueError if `term` is smaller than 1, and TypeError if `term` is not an int.
     """
@@ -65,18 +97,27 @@ def compute_deadline(
 
     first_counted = start + timedelta(days=1) if rules.exclude_start_day else start
 
-    if unit is TermUnit.CALENDAR_DAYS:
+    if unit is TermUnit.CALENDAR_DAYS and not suspensions:
+        # Fast path: no pauses, so the last counted day is plain date arithmetic.
         deadline = first_counted + timedelta(days=term - 1)
         if rules.roll_forward:
             deadline = next_business_day(deadline, holidays, rules)
         return deadline
 
-    # Business days: only business days are counted; the last one counted is the deadline.
+    # A day is counted if it is not suspended and, for business days, is a business day.
+    business_only = unit is TermUnit.BUSINESS_DAYS
     day = first_counted
     counted = 0
     while True:
-        if is_business_day(day, holidays, rules):
+        if not is_suspended(day, suspensions) and (
+            not business_only or is_business_day(day, holidays, rules)
+        ):
             counted += 1
             if counted == term:
-                return day
+                break
         day += timedelta(days=1)
+
+    if not business_only and rules.roll_forward:
+        while not is_business_day(day, holidays, rules) or is_suspended(day, suspensions):
+            day += timedelta(days=1)
+    return day
