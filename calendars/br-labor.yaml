@@ -1,0 +1,55 @@
+# Example jurisdiction: Brazilian labor courts (simplified, illustrative).
+#
+# Only public data: national holidays, Carnival and Holy Week closures, and the year-end
+# recess that pauses procedural terms (December 20 to January 20, a public rule of the
+# Brazilian civil procedure code). It is a teaching example, not legal advice.
+id: br-labor
+name: Brazil - labor courts (example)
+
+# The data is complete for these dates only. Deadlines that leave this range raise an error.
+coverage: {start: 2026-01-01, end: 2027-12-31}
+
+counting:
+  exclude_start_day: true   # the day of the triggering event is not counted
+  roll_forward: true        # a deadline on a non-business day moves to the next business day
+  weekend_days: [saturday, sunday]
+
+holidays:
+  # 2026
+  - {date: 2026-01-01, name: New Year's Day}
+  - {date: 2026-04-03, name: Good Friday}
+  - {date: 2026-04-21, name: Tiradentes Day}
+  - {date: 2026-05-01, name: Labor Day}
+  - {date: 2026-06-04, name: Corpus Christi}
+  - {date: 2026-09-07, name: Independence Day}
+  - {date: 2026-10-12, name: Our Lady of Aparecida}
+  - {date: 2026-11-02, name: All Souls' Day}
+  - {date: 2026-11-15, name: Republic Proclamation Day}
+  - {date: 2026-11-20, name: National Day of Black Awareness}
+  - {date: 2026-12-25, name: Christmas Day}
+  # 2027
+  - {date: 2027-01-01, name: New Year's Day}
+  - {date: 2027-03-26, name: Good Friday}
+  - {date: 2027-04-21, name: Tiradentes Day}
+  - {date: 2027-05-01, name: Labor Day}
+  - {date: 2027-05-27, name: Corpus Christi}
+  - {date: 2027-09-07, name: Independence Day}
+  - {date: 2027-10-12, name: Our Lady of Aparecida}
+  - {date: 2027-11-02, name: All Souls' Day}
+  - {date: 2027-11-15, name: Republic Proclamation Day}
+  - {date: 2027-11-20, name: National Day of Black Awareness}
+  - {date: 2027-12-25, name: Christmas Day}
+
+# Courts closed but the days still count as calendar days; deadlines roll past them.
+closures:
+  - {start: 2026-02-16, end: 2026-02-17, name: Carnival Monday and Tuesday}
+  - {start: 2026-04-01, end: 2026-04-02, name: Holy Week (Wednesday and Thursday)}
+  - {start: 2027-02-08, end: 2027-02-09, name: Carnival Monday and Tuesday}
+  - {start: 2027-03-24, end: 2027-03-25, name: Holy Week (Wednesday and Thursday)}
+
+# Counting is paused: these days are not counted at all.
+suspensions:
+  - {start: 2026-01-01, end: 2026-01-20, name: Year-end recess (second half)}
+  - {start: 2026-12-20, end: 2027-01-20, name: Year-end recess}
+  # The recess of 2027 ends on 2028-01-20, past the coverage; deadlines reaching it fail loudly.
+  - {start: 2027-12-20, end: 2027-12-31, name: Year-end recess (first half)}
