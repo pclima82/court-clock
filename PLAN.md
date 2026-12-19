@@ -9,7 +9,7 @@ Status: `todo` | `doing` | `done`
 |---|-----------|--------|
 | M1 | Project setup + deadline engine | done |
 | M2 | Jurisdiction calendars (YAML) | done |
-| M3 | Distribution simulator | todo |
+| M3 | Distribution simulator | done |
 | M4 | Deadlock detection and recovery | todo |
 | M5 | CLI, audit log, CI and docs | todo |
 
@@ -35,6 +35,13 @@ Status: `todo` | `doing` | `done`
 - **Do:** random lottery that assigns cases to chambers (gabinetes) with balancing.
 - **Done when:** 20+ fictional cases end with balanced counts, and the same seed
   always gives the same result.
+- **Result:** `distribute(cases, chambers, seed)` in `distribution.py`, with `Case`,
+  `Assignment`, `DistributionResult` and `DistributionError`. For each case the lottery draws
+  at random among the chambers holding the fewest cases, using a private
+  `random.Random(seed)`. So counts never differ by more than 1, and the same input and seed
+  always give the same result. Invalid input (no chambers, blank or duplicate ids) raises
+  `DistributionError`. Tests cover 25 cases over 3 chambers, 20 seeds, zero chambers, a single
+  chamber, no cases, and repeated and different seeds.
 
 ## M4 — Deadlock detection and recovery
 - **Do:** simulate a misconfigured chamber that blocks the lottery, detect the lock, and
