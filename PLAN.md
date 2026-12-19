@@ -11,7 +11,7 @@ Status: `todo` | `doing` | `done`
 | M2 | Jurisdiction calendars (YAML) | done |
 | M3 | Distribution simulator | done |
 | M4 | Deadlock detection and recovery | done |
-| M5 | CLI, audit log, CI and docs | todo |
+| M5 | CLI, audit log, CI and docs | done |
 
 ## M1 — Project setup + deadline engine
 - **Do:** `src/` layout, `pyproject.toml`, MIT license, pytest, ruff, mypy. Core function:
@@ -62,3 +62,9 @@ Status: `todo` | `doing` | `done`
   usage examples.
 - **Done when:** all three commands exit `0` on the sample fixtures and print readable
   summaries; CI is green; the audit log is never rewritten, only appended.
+- **Result:** `court-clock deadline | simulate | audit` (`cli.py`, also `python -m court_clock`).
+  `AuditLog` (`audit.py`) appends one JSON line per run and chains each record to the SHA-256
+  hash of the previous one, so `audit` detects any edited, deleted or reordered line. Failed
+  commands exit `1` with a one-line message and write nothing. `.github/workflows/ci.yml` runs
+  ruff, mypy, pytest and a CLI smoke test on Python 3.11 to 3.13. The default log file
+  `court-clock-audit.jsonl` is git-ignored.
