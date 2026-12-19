@@ -7,7 +7,7 @@ Status: `todo` | `doing` | `done`
 
 | # | Milestone | Status |
 |---|-----------|--------|
-| M1 | Project setup + deadline engine | todo |
+| M1 | Project setup + deadline engine | done |
 | M2 | Jurisdiction calendars (YAML) | todo |
 | M3 | Distribution simulator | todo |
 | M4 | Deadlock detection and recovery | todo |
