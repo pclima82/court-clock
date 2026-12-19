@@ -10,7 +10,7 @@ Status: `todo` | `doing` | `done`
 | M1 | Project setup + deadline engine | done |
 | M2 | Jurisdiction calendars (YAML) | done |
 | M3 | Distribution simulator | done |
-| M4 | Deadlock detection and recovery | todo |
+| M4 | Deadlock detection and recovery | done |
 | M5 | CLI, audit log, CI and docs | todo |
 
 ## M1 — Project setup + deadline engine
@@ -49,6 +49,12 @@ Status: `todo` | `doing` | `done`
   their original deadlines.
 - **Done when:** a test with a broken chamber flags the stall; recovery shows zero
   duplicates, zero lost cases, unchanged deadlines, and running it twice changes nothing.
+- **Result:** `recovery.py` works on immutable snapshots (`LotteryState`). `run_lottery` halts
+  when the draw lands on a broken chamber (it keeps the lowest load, so it is drawn again);
+  `detect_stall` flags it; `plan_recovery` resubmits each stuck case once to healthy chambers
+  only; `apply_plan` is idempotent; `check_recovery` verifies no duplicates, no lost cases,
+  no moved cases and unchanged deadlines. `DeadlineCase` links a case to its deadline from
+  `compute_deadline`. If every chamber is broken, `RecoveryError` is raised.
 
 ## M5 — CLI, audit log, CI and docs
 - **Do:** `court-clock deadline`, `court-clock simulate`, `court-clock audit`; an
