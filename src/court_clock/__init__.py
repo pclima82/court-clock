@@ -23,6 +23,19 @@ from court_clock.jurisdiction import (
     load_jurisdiction,
     parse_jurisdiction,
 )
+from court_clock.recovery import (
+    DeadlineCase,
+    LotteryState,
+    RecoveryError,
+    RecoveryPlan,
+    RecoveryReport,
+    StallReport,
+    apply_plan,
+    check_recovery,
+    detect_stall,
+    plan_recovery,
+    run_lottery,
+)
 
 __all__ = [
     "Assignment",
@@ -31,6 +44,17 @@ __all__ = [
     "DistributionError",
     "DistributionResult",
     "distribute",
+    "DeadlineCase",
+    "LotteryState",
+    "RecoveryError",
+    "RecoveryPlan",
+    "RecoveryReport",
+    "StallReport",
+    "apply_plan",
+    "check_recovery",
+    "detect_stall",
+    "plan_recovery",
+    "run_lottery",
     "CountingRules",
     "DateRange",
     "Jurisdiction",

@@ -56,6 +56,34 @@ result = distribute(cases, ["chamber-a", "chamber-b", "chamber-c"], seed=42)
 result.counts  # 9, 8 and 8 cases, in some order
 ```
 
+## Deadlock detection and recovery
+
+A misconfigured chamber refuses every case it is drawn for. Its load never grows, so the
+balanced lottery keeps choosing it and stalls, leaving cases stuck. `detect_stall` flags this.
+`plan_recovery` resubmits each stuck case exactly once to healthy chambers, and `apply_plan`
+is idempotent: applying it twice gives the same state. Deadlines are never rewritten.
+
+```python
+from datetime import date
+
+from court_clock import (
+    DeadlineCase, TermUnit, apply_plan, check_recovery, compute_deadline,
+    detect_stall, plan_recovery, run_lottery,
+)
+
+cases = [
+    DeadlineCase(f"case-{i:03d}", compute_deadline(date(2026, 3, 2), 15, TermUnit.BUSINESS_DAYS))
+    for i in range(1, 21)
+]
+chambers = ["chamber-a", "chamber-b", "chamber-c"]
+stuck = run_lottery(cases, chambers, broken={"chamber-b"}, seed=1)
+detect_stall(stuck).stalled  # True
+
+fixed = apply_plan(stuck, plan_recovery(stuck, seed=7))
+check_recovery(stuck, fixed).ok  # True: no duplicates, no lost cases, same deadlines
+apply_plan(fixed, plan_recovery(stuck, seed=7)) == fixed  # True: idempotent
+```
+
 ## License
 
 MIT
