@@ -8,7 +8,7 @@ Status: `todo` | `doing` | `done`
 | # | Milestone | Status |
 |---|-----------|--------|
 | M1 | Project setup + deadline engine | done |
-| M2 | Jurisdiction calendars (YAML) | todo |
+| M2 | Jurisdiction calendars (YAML) | done |
 | M3 | Distribution simulator | todo |
 | M4 | Deadlock detection and recovery | todo |
 | M5 | CLI, audit log, CI and docs | todo |
@@ -25,6 +25,11 @@ Status: `todo` | `doing` | `done`
   (temporary pauses in counting). Two examples: `br-labor` and `us-federal` (public data only).
 - **Done when:** the two jurisdictions give different deadlines for the same start date,
   a suspension spanning the term is handled, and invalid input fails with clear errors.
+- **Result:** `DateRange` and `suspensions` in the engine; `Jurisdiction` +
+  `load_jurisdiction` (`jurisdiction.py`); `calendars/br-labor.yaml` and
+  `calendars/us-federal.yaml`. Each calendar has a mandatory `coverage` range, and deadlines
+  outside it raise `CalendarError`. Closures count as calendar days but are non-business days;
+  suspensions are not counted at all. The `us-federal` suspension is synthetic.
 
 ## M3 — Distribution simulator
 - **Do:** random lottery that assigns cases to chambers (gabinetes) with balancing.
